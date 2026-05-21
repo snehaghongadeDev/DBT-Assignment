@@ -1,0 +1,241 @@
+EXERCISE 1
+----------------------------
+1. Create the table SEMP with the following structure:- 
+ 
+ EMPNO CHAR(4) 
+ EMPNAME CHAR(20) 
+ BASIC FLOAT 
+ DEPTNO CHAR(2) 
+ DEPTHEAD CHAR(4)
+
+ans-
+CREATE TABLE SEMP (
+    EMPNO CHAR(4),
+    EMPNAME CHAR(20),
+    BASIC FLOAT,
+    DEPTNO CHAR(2),
+    DEPTHEAD CHAR(4)
+);
+-------------------------------------
+2. Create the table SDEPT with the following structure:- 
+ 
+ DEPTNO CHAR(2) 
+ DEPTNAME CHAR(15)
+
+ans-
+CREATE TABLE SDEPT (
+    DEPTNO CHAR(2),
+    DEPTNAME CHAR(15)
+);
+--------------------------------------
+3. Insert into the SDEPT table the following values:- 
+ 
+10, Development 
+20, Training
+
+ans-
+INSERT INTO SDEPT VALUES ('10', 'Development');
+INSERT INTO SDEPT VALUES ('20', 'Training');
+-----------------------------------
+4.Insert into the SEMP table the following values:- 
+ 
+0001, SUNIL, 6000, 10 
+0002, HIREN, 8000, 20 
+0003, ALI, 4000, 10, 0001 
+0004, GEORGE, 6000, 0002
+
+ans=
+INSERT INTO SEMP (EMPNO, EMPNAME, BASIC, DEPTNO) VALUES ('0001', 'SUNIL', 6000, '10');
+INSERT INTO SEMP (EMPNO, EMPNAME, BASIC, DEPTNO) VALUES ('0002', 'HIREN', 8000, '20');
+INSERT INTO SEMP VALUES ('0003', 'ALI', 4000, '10', '0001');
+INSERT INTO SEMP (EMPNO, EMPNAME, BASIC, DEPTHEAD) VALUES ('0004', 'GEORGE', 6000, '0002');
+----------------------------------
+Create S, P, J, SPJ tables as specified below and insert a few rows in each table:- 
+ 
+ SUPPLIER 
+(S#, Sname, Status, City) 
+- S 
+ PARTS 
+(P#, Pname, Color, Weight, City) 
+- P 
+ PROJECTS 
+(J#, Jname, City) 
+- J 
+ SUPPLIER-PARTS-PROJECT 
+(S#, P#, J#, Qty) 
+ 
+- SPJ 
+Sample data for S# column:- ‘S1’, ‘S2’, ‘S3’, etc. 
+Sample data for P# column:- ‘P1’, ‘P2’, ‘P3’, etc. 
+Sample data for J# column:- ‘J1’, ‘J2’, ‘J3’, etc. 
+Sample data for Status column:- 10, 20, 30, etc.
+
+
+-- SUPPLIER Table 
+CREATE TABLE S (
+    S# VARCHAR(5) PRIMARY KEY,
+    SNAME VARCHAR(20),
+    STATUS INT,
+    CITY VARCHAR(15)
+);
+
+-- PARTS Table
+CREATE TABLE P (
+    P# VARCHAR(5) PRIMARY KEY,
+    PNAME VARCHAR(20),
+    COLOR VARCHAR(10),
+    WEIGHT FLOAT,
+    CITY VARCHAR(15)
+);
+
+-- PROJECTS Table 
+CREATE TABLE J (
+    J# VARCHAR(5) PRIMARY KEY,
+    JNAME VARCHAR(20),
+    CITY VARCHAR(15)
+);
+
+-- SUPPLIER-PARTS-PROJECT Table 
+CREATE TABLE SPJ (
+    S# VARCHAR(5),
+    P# VARCHAR(5),
+    J# VARCHAR(5),
+    QTY INT,
+    FOREIGN KEY (S#) REFERENCES S(S#),
+    FOREIGN KEY (P#) REFERENCES P(P#),
+    FOREIGN KEY (J#) REFERENCES J(J#)
+);
+
+
+----------------------------Write the SELECT queries to do the following:- 
+ 
+5. Display all the data from the S table.
+ans-
+SELECT * FROM S;
+-----------------------------
+6. Display only the S# and SNAME fields from the S table.
+ans-
+SELECT S#, SNAME FROM S;
+--------------------------------
+7. Display the PNAME and COLOR from the P table for the CITY=”London”.
+ans-
+SELECT PNAME, COLOR FROM P WHERE CITY = 'London';
+----------------------------------
+8. Display all the Suppliers from London.
+ans-
+SELECT * FROM S WHERE CITY = 'London';
+--------------------------------------
+9. Display all the Suppliers from Paris or Athens.
+ans-
+SELECT * FROM S WHERE CITY IN ('Paris', 'Athens');
+----------------------------------
+10. Display all the Projects in Athens.
+ans-
+SELECT * FROM J WHERE CITY = 'Athens';
+---------------------------------
+11. Display all the Partnames with the weight between 12 and 14 (inclusive of both)
+ans-
+SELECT PNAME FROM P WHERE WEIGHT BETWEEN 12 AND 14;
+------------------------------------
+12. Display all the Suppliers with a Status greater than or equal to 20.
+ans-
+SELECT * FROM S WHERE STATUS >= 20;
+----------------------------------
+13.Display all the Suppliers except the Suppliers from London
+ans-
+SELECT * FROM S WHERE CITY != 'London';
+--------------------------------
+14.Display only the Cities from where the Suppliers come from.
+ans-
+SELECT DISTINCT CITY FROM S;
+---------------------------
+15.Assuming that the Part Weight is in GRAMS, display the same in 
+MILLIGRAMS and KILOGRAMS.
+ans-
+1 gram= 1000 miligram
+1 gram= 0.001 kilogram
+
+SELECT PNAME, 
+       WEIGHT * 1000 AS Weight_MG, 
+       WEIGHT / 1000 AS Weight_KG 
+FROM P;
+
+
+----------------------------------------------------------------
+EXERCISE 2
+---------------------------------------------------------------
+1. Display the Supplier table in the descending order of CITY.
+ans-
+SELECT * FROM S ORDER BY CITY DESC;
+--------------------------
+2. Display the Part Table in the ascending order of CITY and within the city in 
+the ascending order of Part names.
+ans-
+SELECT * FROM P ORDER BY CITY ASC, PNAME ASC;
+--------------------------------
+3. Display all the Suppliers with a status between 10 and 20.
+ans-
+SELECT * FROM S WHERE STATUS BETWEEN 10 AND 20;
+---------------------------------
+4. Display all the Parts and their Weight, which are not in the range of 10 and 15.
+ans-
+SELECT PNAME, WEIGHT FROM P WHERE WEIGHT NOT BETWEEN 10 AND 15;
+--------------------------------------
+5. Display all the Part names starting with the letter ‘S’
+ans-
+SELECT PNAME FROM P WHERE PNAME LIKE 'S%';
+-------------------------------------
+6. Display all the Suppliers, belonging to cities starting with the letter ‘L’.
+ans-
+SELECT * FROM S WHERE CITY LIKE 'L%';
+-------------------------------------
+7. Display all the Projects, with the third letter in JNAME as ‘n’.
+ans-
+SELECT * FROM J WHERE JNAME LIKE '__n%';
+
+
+----------------------------------------------------------------
+EXERCISE 3
+----------------------------------------------------------------
+
+1. Display all the Supplier names with the initial letter capital.
+ans-
+SELECT INITCAP(SNAME) FROM S;
+-----------------------------------------------
+2. Display all the Supplier names in upper case.
+ans-
+SELECT UPPER(SNAME) FROM S;
+------------------------------------------------
+3. Display all the Supplier names in lower case.
+ans-
+SELECT LOWER(SNAME) FROM S;
+--------------------------------------------
+4. Display all the Supplier names padded to 25 characters, with spaces on the left.
+ans-
+SELECT LPAD(SNAME, 25, ' ') FROM S;
+------------------------------------------
+5. Display all the Supplier names (with ‘la’ replaced by ‘ro’). 
+ HINT: REPLACE.
+ans-
+SELECT REPLACE(SNAME, 'la', 'ro') FROM S;
+---------------------------------------------------------
+6. Implement the above command such that ‘l’ is replaced with ‘r’ and ‘a’ is replaced
+with ‘o’.
+ans-
+SELECT TRANSLATE(SNAME, 'la', 'ro') FROM S;
+--------------------------------------
+7. Display the Supplier names and the lengths of the names.
+ans-
+SELECT SNAME, LENGTH(SNAME) FROM S;
+---------------------------------------
+8. Use the soundex function to search for a supplier by the name of ‘BLOKE’
+ans-
+SELECT * FROM S 
+WHERE SOUNDEX(SNAME) = SOUNDEX('BLOKE');
+---------------------------------------
+9. Display the Supplier name and the status (as Ten, Twenty, Thirty, etc.).
+ans-
+CASE SNAME, STATUS(
+
+)
+-------------------------------------

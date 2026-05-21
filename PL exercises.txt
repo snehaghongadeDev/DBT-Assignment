@@ -1,0 +1,1049 @@
+Q1--------------
+DELIMITER //
+
+CREATE PROCEDURE CALCULATEAREADYNAMIC(IN L INT, IN W INT)
+BEGIN
+ DECLARE PERIMETER INT;
+DECLARE AREA INT;
+ SET PERIMETER= 2*(L + w);
+SET AREA = L*W;
+
+SELECT L AS 'LENGTH', W AS 'WIDTH', PERIMETER, AREA;
+
+END //
+
+DELIMITER ;
+
+ CALL CALCULATERECTANGLEDYNAMIC(10, 10);
+
+-----------------------
+DELIMITER //
+
+CREATE PROCEDURE CALCULATERECTANGLE()
+BEGIN
+DECLARE LEGHT_VAL INT DEFAULT 10;
+DECLARE WIDTH_VAL INT DEFAULT 5;
+DECLATRE PERIMETER INT;
+DECLARE AREA INT;
+
+SET perimeter = 2 * (length_val + width_val);
+    SET area = length_val * width_val;
+    SELECT length_val AS 'Length', width_val AS 'Width', perimeter AS 'Perimeter', area AS 'Area';
+END //
+
+DELIMITER ;
+
+CALL CalculateRectangle();
+---------------------------------------------------------------
+-------------------------------------------------------------
+Q2
+CREATE TABLE tempp (
+    val INT,
+    val_square INT,
+    val_cube INT
+);
+
+DELIMITER //
+
+CREATE PROCEDURE InsertPowerValues(IN num INT)
+BEGIN
+    -- Declare variables for square and cube
+    DECLARE sq INT;
+    DECLARE cb INT;
+
+    -- Perform calculations
+    SET sq = num * num;
+    SET cb = num * num * num;
+
+    -- Insert the results into the tempp table
+    INSERT INTO tempp (val, val_square, val_cube)
+    VALUES (num, sq, cb);
+
+-- Select from the table to show it worked
+    SELECT * FROM tempp;
+END //
+
+DELIMITER ;
+
+CALL InsertPowerValues(5);
+
+--------------------------------------------------------------------------------------------------------------------------------
+Q3
+DELIMITER //
+
+CREATE PROCEDURE ConvertTemperature(IN input_temp DECIMAL(10,2))
+BEGIN
+    -- Declare variables for the results
+    DECLARE to_celsius DECIMAL(10,2);
+    DECLARE to_fahrenheit DECIMAL(10,2);
+
+    -- Formula 1: Fahrenheit to Celsius -> C = (F - 32) * 5/9
+    SET to_celsius = (input_temp - 32) * 5 / 9;
+
+    -- Formula 2: Celsius to Fahrenheit -> F = (9/5 * C) + 32
+    SET to_fahrenheit = (9 / 5 * input_temp) + 32;
+
+-- Output the results in a clear table
+    SELECT 
+        input_temp AS 'Input Temp',
+        to_celsius AS 'If Input was F, Celsius is:',
+        to_fahrenheit AS 'If Input was C, Fahrenheit is:';
+END //
+
+DELIMITER ;
+
+-- Convert 98.6
+CALL ConvertTemperature(98.6);
+
+-- Convert 100
+CALL ConvertTemperature(100);
+
+--------------------------------------------------------------------------------------------------------------------------------
+Q4
+12 inches = 1 foot
+
+3 feet = 1 yard (which means 36 inches = 1 yard)
+
+DELIMITER //
+
+CREATE PROCEDURE ConvertInches(IN total_inches INT)
+BEGIN
+    DECLARE yards INT;
+    DECLARE feet INT;
+    DECLARE remaining_inches INT;
+    DECLARE final_inches INT;
+
+    -- Calculate Yards
+    SET yards = total_inches DIV 36;
+    SET remaining_inches = total_inches % 36;
+
+    -- Calculate Feet from what is left
+    SET feet = remaining_inches DIV 12;
+    
+    -- Calculate final leftover Inches
+    SET final_inches = remaining_inches % 12;
+
+    -- Output the result
+    SELECT 
+        total_inches AS 'Original Inches',
+        yards AS 'Yards',
+        feet AS 'Feet',
+        final_inches AS 'Inches';
+END //
+
+DELIMITER ;
+
+CALL ConvertInches(124);
+--------------------------------------------------------------------------------------------------------------------------------
+DELIMITER //
+
+CREATE PROCEDURE CheckDivisibilityBy5(IN num INT)
+BEGIN
+    DECLARE result_message VARCHAR(100);
+
+    -- Logic: Check if the remainder is 0
+    IF num % 5 = 0 THEN
+        SET result_message = CONCAT(num, ' is evenly divisible by 5.');
+    ELSE
+        SET result_message = CONCAT(num, ' is NOT divisible by 5.');
+    END IF;
+
+    -- Output the message
+    SELECT result_message AS 'Result';
+END //
+
+DELIMITER ;
+
+CALL CheckDivisibilityBy5(25);
+
+CALL CheckDivisibilityBy5(13);
+-------------------------------------------------------------------------------------------------------------------------------
+Q6
+DELIMITER //
+
+CREATE PROCEDURE CheckProduct(IN num1 DECIMAL(10,2), IN num2 DECIMAL(10,2))
+BEGIN
+    DECLARE product DECIMAL(10,2);
+    DECLARE status_message VARCHAR(100);
+
+    -- Calculate the product
+    SET product = num1 * num2;
+
+    -- Logic: Check if product is >= 100
+    IF product >= 100 THEN
+        SET status_message = CONCAT('The product (', product, ') is equal to or greater than 100.');
+    ELSE
+        SET status_message = CONCAT('The product (', product, ') is less than 100.');
+    END IF;
+
+    -- Output the result
+    SELECT status_message AS 'Comparison Result';
+END //
+
+DELIMITER ;
+
+CALL CheckProduct(20, 5);
+CALL CheckProduct(12.5, 10.5);
+CALL CheckProduct(9.9, 8);
+-------------------------------------------------------------------		EXERCISE 2
+----------------------------------------------------------------
+
+Q1
+CREATE TABLE numbers_test (val INT);
+INSERT INTO numbers_test VALUES (5), (15), (8), (2);
+
+DELIMITER //
+
+CREATE PROCEDURE CheckRangeFromTable(IN search_val INT)
+BEGIN
+    DECLARE found_val INT;
+    DECLARE status_message VARCHAR(100);
+
+    -- Select the number from the table into our variable
+    -- We use LIMIT 1 to ensure we only get one specific row
+    SELECT val INTO found_val 
+    FROM numbers_test 
+    WHERE val = search_val 
+    LIMIT 1;
+
+    -- Logic: Check if the value is within the range 1 to 10
+    IF found_val BETWEEN 1 AND 10 THEN
+        SET status_message = CONCAT('Value ', found_val, ' is WITHIN the range 1-10.');
+    ELSE
+        SET status_message = CONCAT('Value ', found_val, ' is OUTSIDE the range 1-10.');
+    END IF;
+
+    -- Output the result
+    SELECT status_message AS 'Range Check Result';
+END //
+
+DELIMITER ;
+
+CALL CheckRangeFromTable(5);
+--------------------------------------------------------------------------------------------------------------------------------
+Q2
+
+CREATE TABLE triangle_sides (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    side_a INT,
+    side_b INT,
+    side_c INT
+);
+
+INSERT INTO triangle_sides (side_a, side_b, side_c) VALUES 
+(3, 4, 5),   -- Valid (Right triangle)
+(1, 1, 10),  -- Invalid (1+1 is not > 10)
+(5, 5, 5);   -- Valid (Equilateral)
+
+DELIMITER //
+
+CREATE PROCEDURE CheckTriangleValidity(IN row_id INT)
+BEGIN
+    DECLARE a INT;
+    DECLARE b INT;
+    DECLARE c INT;
+    DECLARE result_msg VARCHAR(100);
+
+    -- Select the sides from the table into our variables
+    SELECT side_a, side_b, side_c INTO a, b, c 
+    FROM triangle_sides 
+    WHERE id = row_id;
+
+    -- Logic: All three conditions must be TRUE
+    IF (a + b > c) AND (a + c > b) AND (b + c > a) THEN
+        SET result_msg = CONCAT('Sides ', a, ', ', b, ', ', c, ' form a VALID triangle.');
+    ELSE
+        SET result_msg = CONCAT('Sides ', a, ', ', b, ', ', c, ' form an INVALID triangle.');
+    END IF;
+
+    -- Output the result
+    SELECT result_msg AS 'Triangle Check';
+END //
+
+DELIMITER ;
+
+CALL CheckTriangleValidity(1);
+CALL CheckTriangleValidity(2);
+--------------------------------------------------------------------------------------------------------------------------------
+Q3
+
+CREATE TABLE calendar_years (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    test_year INT
+);
+
+INSERT INTO calendar_years (test_year) VALUES 
+(2024), -- Leap year (divisible by 4)
+(1900), -- Not a leap year (divisible by 100 but not 400)
+(2000), -- Leap year (divisible by 400)
+(2026); -- Not a leap year
+
+DELIMITER //
+
+CREATE PROCEDURE CheckLeapYear(IN row_id INT)
+BEGIN
+    DECLARE y INT;
+    DECLARE is_leap_message VARCHAR(100);
+
+    -- Select the year from the table
+    SELECT test_year INTO y 
+    FROM calendar_years 
+    WHERE id = row_id;
+
+    -- Logic: Apply the leap year conditions
+    IF (y % 4 = 0 AND y % 100 != 0) OR (y % 400 = 0) THEN
+        SET is_leap_message = CONCAT(y, ' is a LEAP YEAR.');
+    ELSE
+        SET is_leap_message = CONCAT(y, ' is NOT a leap year.');
+    END IF;
+
+    -- Output the result
+    SELECT is_leap_message AS 'Leap Year Result';
+END //
+
+DELIMITER ;
+
+CALL CheckLeapYear(1);
+CALL CheckLeapYear(2);
+CALL CheckLeapYear(3);
+
+--------------------------------------------------------------------------------------------------------------------------------
+Q3
+
+CREATE TABLE string_pairs (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    main_text VARCHAR(100),
+    search_text VARCHAR(100)
+);
+
+INSERT INTO string_pairs (main_text, search_text) VALUES 
+('Learning PL/SQL is fun', 'SQL'),
+('Database Management', 'Java'),
+('Kharghar Campus', 'ghar');
+
+DELIMITER //
+
+CREATE PROCEDURE CheckSubstring(IN row_id INT)
+BEGIN
+    DECLARE str1 VARCHAR(100);
+    DECLARE str2 VARCHAR(100);
+    DECLARE result_msg VARCHAR(255);
+
+    -- Select the strings from the table into variables
+    SELECT main_text, search_text INTO str1, str2 
+    FROM string_pairs 
+    WHERE id = row_id;
+
+    -- Logic: INSTR returns > 0 if str2 is found inside str1
+    IF INSTR(str1, str2) > 0 THEN
+        SET result_msg = CONCAT("MATCH FOUND: '", str2, "' exists inside '", str1, "'.");
+    ELSE
+        SET result_msg = CONCAT("NO MATCH: '", str2, "' was not found in '", str1, "'.");
+    END IF;
+
+    -- Output the result
+    SELECT result_msg AS 'Search Result';
+END //
+
+DELIMITER ;
+
+CALL CheckSubstring(1);
+CALL CheckSubstring(2);
+CALL CheckSubstring(3);
+----------------------------------------------------------------
+		EXERCISE 3
+----------------------------------------------------------------
+Q1
+
+DELIMITER //
+
+CREATE PROCEDURE loop_1_to_1000()
+BEGIN
+    DECLARE i INT DEFAULT 1;
+    WHILE i <= 1000 DO
+        IF i % 100 = 0 THEN
+            SELECT i AS output_value;
+        END IF;
+        SET i = i + 1;
+    END WHILE;
+END //
+
+DELIMITER ;
+
+CALL loop_1_to_1000();
+
+--------------------------------------------------------------
+Q2
+DELIMITER //
+
+CREATE PROCEDURE find_cube_sum_numbers()
+BEGIN
+    DECLARE i INT DEFAULT 1;
+    DECLARE temp INT;
+    DECLARE digit INT;
+    DECLARE cube_sum INT;
+    
+    -- Loop from 1 to 999
+    WHILE i <= 999 DO
+        SET cube_sum = 0;
+        SET temp = i;
+        
+        -- Compute sum of cubes of digits
+        WHILE temp > 0 DO
+            SET digit = temp % 10;
+            SET cube_sum = cube_sum + (digit * digit * digit);
+            SET temp = temp / 10;
+        END WHILE;
+        
+        -- If sum of cubes equals i, display it
+        IF cube_sum = i THEN
+            SELECT i AS result;
+        END IF;
+        
+        SET i = i + 1;
+    END WHILE;
+END //
+
+DELIMITER ;
+
+CALL find_cube_sum_numbers();
+--------------------------------------------------------------
+Q3
+
+CREATE TABLE sphere_config (
+    id          INT PRIMARY KEY,
+    min_radius  DECIMAL(10, 3),
+    max_radius  DECIMAL(10, 3),
+    increment   DECIMAL(10, 3)
+);
+
+
+INSERT INTO sphere_config VALUES (1, 1.0, 10.0, 1.0);
+
+DELIMITER //
+
+CREATE PROCEDURE compute_sphere_values()
+BEGIN
+    DECLARE min_r DECIMAL(10, 3);
+    DECLARE max_r DECIMAL(10, 3);
+    DECLARE inc   DECIMAL(10, 3);
+    DECLARE r     DECIMAL(10, 3);
+
+    -- Read min, max, and increment from table
+    SELECT min_radius, max_radius, increment
+    INTO min_r, max_r, inc
+    FROM sphere_config
+    WHERE id = 1;  -- adjust condition as needed
+
+    -- Set starting radius
+    SET r = min_r;
+
+    -- Loop from min_radius to max_radius (inclusive)
+    WHILE r <= max_r DO
+        -- Display: radius, circumference, surface area, volume
+        SELECT 
+            r AS radius,
+            2 * PI() * r AS circumference,
+            4 * PI() * r * r AS surface_area,
+            (4.0 / 3.0) * PI() * r * r * r AS volume;
+        
+        -- Increment radius
+        SET r = r + inc;
+    END WHILE;
+END //
+
+DELIMITER ;
+
+CALL compute_sphere_values();
+--------------------------------------------------------------
+Q4
+
+CREATE TABLE words (
+    id   INT PRIMARY KEY,
+    word VARCHAR(50)
+);
+
+-- Example data (some 5‑letter words)
+INSERT INTO words VALUES
+    (1, 'level'),
+    (2, 'radar'),
+    (3, 'hello'),
+    (4, 'refer');
+
+DELIMITER //
+
+CREATE PROCEDURE check_palindrome_word()
+BEGIN
+    DECLARE w VARCHAR(50);
+    DECLARE reversed VARCHAR(50) DEFAULT '';
+    DECLARE i INT DEFAULT 1;
+    DECLARE len INT;
+
+    -- Read ONE five‑letter word from words table (example: word = 'level')
+    SELECT word
+    INTO w
+    FROM words
+    WHERE LENGTH(word) = 5
+    LIMIT 1;  -- adjust WHERE / JOIN as needed
+
+    -- If no 5‑letter word found, exit
+    IF w IS NULL THEN
+        SELECT 'No 5-letter word found.' AS message;
+        LEAVE proc_label;
+    END IF;
+
+    -- Reverse the word letter by letter
+    SET len = LENGTH(w);
+    WHILE i <= len DO
+        SET reversed = CONCAT(SUBSTRING(w, i, 1), reversed);
+        SET i = i + 1;
+    END WHILE;
+
+    -- Compare original and reversed
+    IF w = reversed THEN
+        SELECT w AS word, 'YES' AS is_palindrome;
+    ELSE
+        SELECT w AS word, 'NO' AS is_palindrome;
+    END IF;
+
+END //
+
+DELIMITER ;
+
+CALL check_palindrome_word();
+
+---------------------------------------------------------------
+Q5
+
+DELIMITER //
+
+CREATE PROCEDURE check_palindrome_any_length()
+BEGIN
+    DECLARE w VARCHAR(100);
+    DECLARE reversed VARCHAR(100) DEFAULT '';
+    DECLARE i INT DEFAULT 1;
+    DECLARE len INT;
+
+    -- Read a word (any length) from the table
+    SELECT word
+    INTO w
+    FROM words
+    LIMIT 1;   -- adjust WHERE / JOIN as needed
+
+    -- If no word found
+    IF w IS NULL THEN
+        SELECT 'No word found.' AS message;
+        LEAVE proc_label;
+    END IF;
+
+    -- Determine how many characters are read (length)
+    SET len = LENGTH(w);
+
+    -- Reverse the word
+    SET reversed = '';
+    SET i = 1;
+
+    WHILE i <= len DO
+        SET reversed = CONCAT(SUBSTRING(w, i, 1), reversed);
+        SET i = i + 1;
+    END WHILE;
+
+    -- Compare original and reversed
+    IF w = reversed THEN
+        SELECT w AS word, len AS length, 'YES' AS is_palindrome;
+    ELSE
+        SELECT w AS word, len AS length, 'NO' AS is_palindrome;
+    END IF;
+
+END //
+
+DELIMITER ;
+
+CALL check_palindrome_any_length();
+---------------------------------------------------------------
+		EXERCISE 4
+---------------------------------------------------------------
+Q1
+
+Here’s a MySQL stored procedure (block) that does exactly what you described:
+
+Read each customer from the CUSTOMER table.
+
+Calculate Units used, Rate, Amount, Surcharge, Excise, Net.
+
+Insert individual bill details into a BILL_DETAILS table.
+
+Finally insert total Amount, Surcharge, Excise, Net into a BILL_SUMMARY table.
+
+1. Table structures (you can adjust!)
+sql
+-- Input table as given
+CREATE TABLE CUSTOMER (
+    MeterNumber   VARCHAR(4) PRIMARY KEY,
+    MeterType     CHAR(1),      -- 'T' (3-phase), 'S' (1-phase)
+    PreviousReading INT(5),
+    CurrentReading  INT(5),
+    CustomerType    CHAR(1),    -- 'A', 'I', 'C', 'R'
+    LastBillPayment CHAR(1)     -- 'Y' or 'N'
+);
+
+-- Table to store bill details per customer
+CREATE TABLE BILL_DETAILS (
+    BillID        INT AUTO_INCREMENT PRIMARY KEY,
+    MeterNumber   VARCHAR(4),
+    UnitsUsed     INT,
+    Rate          DECIMAL(5,2),
+    Amount        DECIMAL(10,2),
+    Surcharge     DECIMAL(10,2),
+    Excise        DECIMAL(10,2),
+    Net           DECIMAL(10,2)
+);
+
+-- Table to store totals at the end
+CREATE TABLE BILL_SUMMARY (
+    SummaryID     INT AUTO_INCREMENT PRIMARY KEY,
+    TotalAmount   DECIMAL(12,2),
+    TotalSurcharge DECIMAL(12,2),
+    TotalExcise   DECIMAL(12,2),
+    TotalNet      DECIMAL(12,2)
+);
+
+DELIMITER //
+
+CREATE PROCEDURE calculate_all_bills()
+BEGIN
+    -- Declare variables
+    DECLARE v_done INT DEFAULT FALSE;
+    DECLARE v_meter_no VARCHAR(4);
+    DECLARE v_meter_type CHAR(1);
+    DECLARE v_prev_reading INT(5);
+    DECLARE v_curr_reading INT(5);
+    DECLARE v_cust_type CHAR(1);
+    DECLARE v_last_bill CHAR(1);
+
+    DECLARE v_units_used INT;
+    DECLARE v_rate DECIMAL(5,2);
+    DECLARE v_amount DECIMAL(10,2);
+    DECLARE v_surcharge DECIMAL(10,2);
+    DECLARE v_excise DECIMAL(10,2);
+    DECLARE v_net DECIMAL(10,2);
+
+    -- Declare cursors and handlers
+    DECLARE cur_customer CURSOR FOR
+        SELECT MeterNumber, MeterType, PreviousReading, CurrentReading,
+               CustomerType, LastBillPayment
+        FROM CUSTOMER;
+
+    DECLARE CONTINUE HANDLER FOR NOT FOUND
+        SET v_done = TRUE;
+
+    -- Initialize totals
+    DECLARE v_total_amount DECIMAL(12,2) DEFAULT 0.0;
+    DECLARE v_total_surcharge DECIMAL(12,2) DEFAULT 0.0;
+    DECLARE v_total_excise DECIMAL(12,2) DEFAULT 0.0;
+    DECLARE v_total_net DECIMAL(12,2) DEFAULT 0.0;
+
+    -- Open cursor
+    OPEN cur_customer;
+
+    -- Loop through each customer
+    read_loop: LOOP
+        FETCH cur_customer INTO
+            v_meter_no, v_meter_type, v_prev_reading, v_curr_reading,
+            v_cust_type, v_last_bill;
+
+        IF v_done THEN
+            LEAVE read_loop;
+        END IF;
+
+        -- Calculate Units used
+        SET v_units_used = v_curr_reading - v_prev_reading;
+
+        -- Set Rate based on CustomerType
+        IF v_cust_type = 'A' THEN
+            SET v_rate = 1.00;
+        ELSEIF v_cust_type = 'I' THEN
+            SET v_rate = 1.25;
+        ELSEIF v_cust_type = 'C' THEN
+            SET v_rate = 1.50;
+        ELSEIF v_cust_type = 'R' THEN
+            SET v_rate = 1.30;
+        ELSE
+            SET v_rate = 0.00; -- Unexpected type
+        END IF;
+
+        -- Calculate Amount
+        SET v_amount = v_rate * v_units_used;
+
+        -- Calculate Surcharge (5% for 1‑phase, 10% for 3‑phase)
+        IF v_meter_type = 'S' THEN
+            SET v_surcharge = v_amount * 0.05;   -- 5% for 1‑phase
+        ELSEIF v_meter_type = 'T' THEN
+            SET v_surcharge = v_amount * 0.10;   -- 10% for 3‑phase
+        ELSE
+            SET v_surcharge = 0.00;              -- Unknown type
+        END IF;
+
+        -- Calculate Excise = 30% of (amount + surcharge)
+        SET v_excise = (v_amount + v_surcharge) * 0.30;
+
+        -- Calculate Net
+        SET v_net = v_amount + v_surcharge + v_excise;
+
+        -- Insert into BILL_DETAILS
+        INSERT INTO BILL_DETAILS (
+            MeterNumber, UnitsUsed, Rate, Amount, Surcharge, Excise, Net
+        )
+        VALUES (
+            v_meter_no, v_units_used, v_rate, v_amount, v_surcharge, v_excise, v_net
+        );
+
+        -- Accumulate totals
+        SET v_total_amount = v_total_amount + v_amount;
+        SET v_total_surcharge = v_total_surcharge + v_surcharge;
+        SET v_total_excise = v_total_excise + v_excise;
+        SET v_total_net = v_total_net + v_net;
+
+    END LOOP;
+
+    CLOSE cur_customer;
+
+    -- Insert totals into BILL_SUMMARY
+    INSERT INTO BILL_SUMMARY (
+        TotalAmount, TotalSurcharge, TotalExcise, TotalNet
+    )
+    VALUES (
+        v_total_amount, v_total_surcharge, v_total_excise, v_total_net
+    );
+
+END //
+
+DELIMITER ;
+
+CALL calculate_all_bills();
+--------------------------------------------------------------------		EXERCISE 5
+--------------------------------------------------------------------
+Q1
+
+DELIMITER //
+
+CREATE FUNCTION is_valid_triangle(
+    side1 DECIMAL(10,2),
+    side2 DECIMAL(10,2),
+    side3 DECIMAL(10,2)
+) 
+RETURNS BOOLEAN
+READS SQL DATA
+DETERMINISTIC
+BEGIN
+    -- Check: each side > 0
+    IF side1 <= 0 OR side2 <= 0 OR side3 <= 0 THEN
+        RETURN FALSE;
+    END IF;
+
+    -- Triangle inequality:
+    -- Each side must be < sum of the other two sides
+    IF (side1 < (side2 + side3)) AND
+       (side2 < (side1 + side3)) AND
+       (side3 < (side1 + side2)) THEN
+        RETURN TRUE;
+    ELSE
+        RETURN FALSE;
+    END IF;
+
+END //
+
+DELIMITER ;
+
+
+SELECT is_valid_triangle(3.0, 4.0, 5.0) AS valid;   -- 3–4–5 triangle → TRUE
+SELECT is_valid_triangle(1.0, 2.0, 5.0) AS valid;   -- invalid → FALSE
+SELECT is_valid_triangle(5.0, 5.0, 5.0) AS valid;   -- equilateral → TRUE
+
+-------------------------------------------------------------------
+Q2
+DELIMITER //
+
+CREATE FUNCTION random_1_to_10()
+RETURNS INT
+READS SQL DATA
+DETERMINISTIC
+BEGIN
+    -- Use MySQL's RAND() → 0 <= RAND() < 1
+    -- Scale to 1–10:  floor(RAND() * 10) + 1
+    RETURN FLOOR(RAND() * 10) + 1;
+END //
+
+DELIMITER ;
+
+SELECT random_1_to_10();     -- returns an integer from 1 to 10
+------------------------------------------------------------------
+Q3
+
+DELIMITER //
+
+CREATE FUNCTION swap_and_reverse(input_str VARCHAR(255))
+RETURNS VARCHAR(255)
+READS SQL DATA
+DETERMINISTIC
+BEGIN
+    DECLARE n INT;
+    DECLARE i INT DEFAULT 1;
+    DECLARE j INT;
+    DECLARE reversed VARCHAR(255) DEFAULT '';
+
+    -- Get length
+    SET n = CHAR_LENGTH(input_str);
+    SET j = n;
+
+    -- Swap from both ends, building reversed string
+    WHILE i <= n DO
+        SET reversed = CONCAT(reversed, SUBSTRING(input_str, j, 1));
+        SET i = i + 1;
+        SET j = j - 1;
+    END WHILE;
+
+    RETURN reversed;
+END //
+
+DELIMITER ;
+
+SELECT swap_and_reverse('hello');        -- returns 'olleh'
+SELECT swap_and_reverse('level');        -- returns 'level'
+SELECT swap_and_reverse('abcde');        -- returns 'edcba'
+--------------------------------------------------------------------
+		EXERCISE 6
+--------------------------------------------------------------------
+Q1
+CREATE TABLE tempp (
+    id          INT AUTO_INCREMENT PRIMARY KEY,
+    principal   DECIMAL(12,2),
+    rate        DECIMAL(5,4),
+    years       INT,
+    interest    DECIMAL(12,2),
+    total_amt   DECIMAL(12,2)
+);
+
+DELIMITER //
+
+CREATE PROCEDURE Comp_intr(
+    IN p DECIMAL(12,2),     -- principal
+    IN r DECIMAL(5,4),      -- rate as decimal (e.g., 0.05 for 5%)
+    IN y INT                -- number of years
+)
+BEGIN
+    DECLARE total_power DECIMAL(15,8);
+    DECLARE total_amt DECIMAL(12,2);
+    DECLARE interest DECIMAL(12,2);
+
+    -- Compute (1 + r)^y
+    -- (MySQL: POW(1 + r, y) returns the power)
+    SET total_power = POW(1 + r, y);
+
+    -- Total amount = p * (1 + r)^y
+    SET total_amt = p * total_power;
+
+    -- Interest = total amount - principal
+    SET interest = total_amt - p;
+
+    -- Insert into tempp
+    INSERT INTO tempp (
+        principal, rate, years, interest, total_amt
+    )
+    VALUES (
+        p, r, y, interest, total_amt
+    );
+
+END //
+
+DELIMITER ;
+
+-- Example: ₹10,000 at 5% for 3 years
+CALL Comp_intr(10000.00, 0.05, 3);
+
+-- Example: ₹50,000 at 8% for 5 years
+CALL Comp_intr(50000.00, 0.08, 5);
+--------------------------------------------------------------------
+Q2
+DELIMITER //
+
+CREATE FUNCTION Age_calc(
+    birth_date DATE
+)
+RETURNS INT
+READS SQL DATA
+DETERMINISTIC
+BEGIN
+    DECLARE age INT;
+
+    -- Calculate age in years
+    -- Using TIMESTAMPDIFF to get years between birth_date and NOW()
+    SET age = TIMESTAMPDIFF(YEAR, birth_date, CURDATE());
+
+    RETURN age;
+END //
+
+DELIMITER ;
+
+-- Example calls
+SELECT Age_calc('1990-05-15');   -- returns age as of today (e.g., 35 or 36)
+SELECT Age_calc('2000-12-01');   -- returns age for someone born Dec 1, 2000
+SELECT Age_calc('2010-03-20');   -- returns age for someone born Mar 20, 2010
+--------------------------------------------------------------------		EXERCISE 7
+--------------------------------------------------------------------
+CREATE TABLE Ord_mst (
+    Ord_no    INT PRIMARY KEY,
+    Cust_cd   VARCHAR(3),
+    Status    CHAR(1)   -- P = Pending, D = Delivered, C = Cancelled, etc.
+);
+
+-- Insert sample row
+INSERT INTO Ord_mst (Ord_no, Cust_cd, Status) VALUES
+(1, 'C1', 'P');
+
+CREATE TABLE Ord_dtl (
+    Ord_no    INT,
+    Prod_cd   VARCHAR(3),
+    Qty       INT,
+    FOREIGN KEY (Ord_no) REFERENCES Ord_mst(Ord_no)
+);
+
+-- Insert sample data
+INSERT INTO Ord_dtl (Ord_no, Prod_cd, Qty) VALUES
+(1, 'P1', 100),
+(1, 'P2', 200);
+
+CREATE TABLE Prod_mst (
+    Prod_cd      VARCHAR(3) PRIMARY KEY,
+    Prod_name    VARCHAR(20),
+    Qty_in_stock INT,
+    Booked_qty   INT
+);
+
+-- Insert sample data
+INSERT INTO Prod_mst (Prod_cd, Prod_name, Qty_in_stock, Booked_qty) VALUES
+('P1', 'Floppies', 10000, 1000),
+('P2', 'Printers',  5000,  600),
+('P3', 'Modems',    3000,  200);
+
+-------------------------------------
+Q1
+DELIMITER //
+
+CREATE TRIGGER Ord_dtl_before_insert
+BEFORE INSERT ON Ord_dtl
+FOR EACH ROW
+BEGIN
+    -- Update Booked_qty in Prod_mst
+    UPDATE Prod_mst
+    SET Booked_qty = Booked_qty + NEW.Qty
+    WHERE Prod_cd = NEW.Prod_cd;
+END //
+
+DELIMITER ;
+
+INSERT INTO Ord_dtl (Ord_no, Prod_cd, Qty) VALUES (1, 'P1', 100);
+
+UPDATE Prod_mst
+SET Booked_qty = 1000 + 100
+WHERE Prod_cd = 'P1';
+
+----------------------------------
+Q2
+
+DELIMITER //
+
+CREATE TRIGGER Ord_dtl_before_delete
+BEFORE DELETE ON Ord_dtl
+FOR EACH ROW
+BEGIN
+    -- Decrease Booked_qty by the deleted Qty
+    UPDATE Prod_mst
+    SET Booked_qty = Booked_qty - OLD.Qty
+    WHERE Prod_cd = OLD.Prod_cd;
+END //
+
+DELIMITER ;
+
+DELETE FROM Ord_dtl WHERE Ord_no = 1 AND Prod_cd = 'P1';
+
+UPDATE Prod_mst
+SET Booked_qty = 1100 - 100
+WHERE Prod_cd = 'P1';
+----------------------------------------------------------------
+Q3
+Here’s a MySQL‑style BEFORE UPDATE trigger on Ord_dtl that adjusts Booked_qty in Prod_mst whenever Prod_cd or Qty is updated:
+
+sql
+DELIMITER //
+
+CREATE TRIGGER Ord_dtl_before_update
+BEFORE UPDATE ON Ord_dtl
+FOR EACH ROW
+BEGIN
+    -- If Qty changed: adjust Booked_qty by (NEW.Qty - OLD.Qty)
+    IF OLD.Qty <> NEW.Qty THEN
+        UPDATE Prod_mst
+        SET Booked_qty = Booked_qty + (NEW.Qty - OLD.Qty)
+        WHERE Prod_cd = NEW.Prod_cd;
+    END IF;
+
+    -- If Prod_cd changed: release old product, reserve new product
+    IF OLD.Prod_cd <> NEW.Prod_cd THEN
+        -- Release from old product
+        UPDATE Prod_mst
+        SET Booked_qty = Booked_qty - OLD.Qty
+        WHERE Prod_cd = OLD.Prod_cd;
+
+        -- Reserve on new product
+        UPDATE Prod_mst
+        SET Booked_qty = Booked_qty + NEW.Qty
+        WHERE Prod_cd = NEW.Prod_cd;
+    END IF;
+END //
+
+DELIMITER ;
+
+------------------------------------------------------------------
+Q4
+
+DELIMITER //
+
+CREATE TRIGGER Ord_mst_before_update_status
+BEFORE UPDATE ON Ord_mst
+FOR EACH ROW
+BEGIN
+    DECLARE v_qty INT;
+
+    -- Only process if Status changes and old status was 'P' (Pending)
+    IF OLD.Status = 'P' AND OLD.Status <> NEW.Status THEN
+
+        -- Case 1: Status changes from P → D (Delivered)
+        IF NEW.Status = 'D' THEN
+            -- Loop through all order lines for this order
+            -- (MySQL: emulate cursor behavior using block and loop)
+            UPDATE Prod_mst AS p
+            INNER JOIN Ord_dtl AS o ON p.Prod_cd = o.Prod_cd
+            SET
+                p.Qty_in_stock = p.Qty_in_stock - o.Qty,
+                p.Booked_qty = p.Booked_qty - o.Qty
+            WHERE o.Ord_no = NEW.Ord_no;
+
+        -- Case 2: Status changes from P → C (Cancelled)
+        ELSEIF NEW.Status = 'C' THEN
+            -- Delete the order details; BEFORE DELETE trigger on Ord_dtl
+            -- will automatically reduce Booked_qty
+            DELETE FROM Ord_dtl
+            WHERE Ord_no = NEW.Ord_no;
+
+        END IF;
+
+    END IF;
+END //
+
+DELIMITER ;
+
+UPDATE Ord_mst SET Status = 'D' WHERE Ord_no = 1;
+
+UPDATE Ord_mst SET Status = 'C' WHERE Ord_no = 1;
+---------------------------------------------------------------------------------------------------------------------------------------
